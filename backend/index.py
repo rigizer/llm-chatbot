@@ -1,6 +1,7 @@
 """Persistent, offline Korean character n-gram search over a local corpus."""
 
 import hashlib
+import json
 import math
 import re
 import unicodedata
@@ -58,6 +59,24 @@ def _chunks(data_dir: Path):
             }
 
 
+COLLECTION = "relationship_ngrams_v2"
+SEED = Path(__file__).with_name(COLLECTION + ".json")
+
+
+def build_seed(data_dir: Path):
+    vectors = {}
+    for key, chunk, metadata in _chunks(data_dir):
+        grams = _grams(metadata["title"] + " " + chunk)
+        if grams:
+            vectors[key] = [[i, int(v)] for i, v in enumerate(_embed(grams)) if v]
+    return vectors
+
+
+if __name__ == "__main__":
+    vectors = build_seed(SEED.parents[1] / "data")
+    SEED.write_text(json.dumps(vectors, sort_keys=True) + "\n", encoding="utf-8")
+
+
 class KnowledgeBase:
     def __init__(self, data_dir: Path, db_dir: Path):
         if not data_dir.is_dir():
@@ -66,24 +85,41 @@ class KnowledgeBase:
             path=str(db_dir.resolve()), settings=Settings(anonymized_telemetry=False)
         )
         self.collection = self.client.get_or_create_collection(
-            "relationship_ngrams_v2",
+            COLLECTION,
             embedding_function=None,
             configuration={"hnsw": {"space": "cosine"}},
         )
         # Content-addressed IDs let unchanged chunks survive restarts.
         stale = set(self.collection.get(include=[])["ids"])
+        seed = None
+        pending = []
         for key, chunk, metadata in _chunks(data_dir):
             if key in stale:
                 stale.remove(key)
                 continue
-            grams = _grams(metadata["title"] + " " + chunk)
-            if grams:
-                self.collection.upsert(
-                    ids=[key], embeddings=[_embed(grams)],
-                    documents=[chunk], metadatas=[metadata],
-                )
+            if seed is None:
+                seed = json.loads(SEED.read_text(encoding="utf-8")) if SEED.exists() else {}
+            if key in seed:
+                vector = [0.0] * 2048
+                for i, value in seed[key]:
+                    vector[i] = float(value)
+            else:
+                grams = _grams(metadata["title"] + " " + chunk)
+                if not grams:
+                    continue
+                vector = _embed(grams)
+            pending.append((key, vector, chunk, metadata))
+            if len(pending) == 256:
+                self._write(pending)
+                pending.clear()
+        if pending:
+            self._write(pending)
         if stale:
             self.collection.delete(ids=list(stale))
+
+    def _write(self, rows):
+        ids, vectors, documents, metadata = map(list, zip(*rows))
+        self.collection.upsert(ids=ids, embeddings=vectors, documents=documents, metadatas=metadata)
 
     def count(self) -> int:
         return self.collection.count()

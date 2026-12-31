@@ -54,3 +54,16 @@ class IndexTest(unittest.TestCase):
         empty = KnowledgeBase(self.data, self.db)
         self.assertEqual(empty.count(), 0)
         self.assertEqual(empty.search("이별", 1), [])
+
+    def test_bundled_seed(self):
+        import json
+        from unittest.mock import patch
+        from backend.index import SEED, build_seed
+
+        data = SEED.parents[1] / "data"
+        seed = json.loads(SEED.read_text(encoding="utf-8"))
+        self.assertEqual(seed, build_seed(data))
+        with patch("backend.index._embed", side_effect=AssertionError("recomputed")):
+            index = KnowledgeBase(data, self.db)
+        self.assertEqual(index.count(), len(seed))
+        self.assertIn("노란 우산", index.search("우리 처음 만난 날 기억나?", 1)[0]["excerpt"])
