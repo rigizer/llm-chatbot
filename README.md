@@ -89,10 +89,10 @@ flowchart LR
 
 ## 개발 및 테스트
 
-Python 3.12 기준으로 저장소 루트에서 실행합니다.
+Python 3.14 기준으로 저장소 루트에서 실행합니다.
 
 ```bash
-python -m venv .venv
+python3.14 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 cp .env.example .env  # 파일이 없을 때만
@@ -132,4 +132,4 @@ python3.16 chat_client.py '우리 처음 만난 날 기억나?'
 python3.16 -m backend.index
 ```
 
-서버 컨테이너는 Python 3.12를 사용합니다. 현재 ChromaDB에 필요한 onnxruntime의 CPython 3.16 패키지가 없어 서버 전체를 3.16에 직접 설치할 수 없습니다. 본문이 600자를 넘는 문서의 색인 생성에는 LangChain 분할기가 필요하므로 3.12 개발 환경을 사용하세요.
+서버 컨테이너는 Python 3.14를 사용합니다. 현재 ChromaDB에 필요한 onnxruntime의 CPython 3.16 패키지가 없어 서버 전체를 3.16에 직접 설치할 수 없습니다. 본문이 600자를 넘는 문서의 색인 생성에는 LangChain 분할기가 필요하므로 3.14 개발 환경을 사용하세요.
