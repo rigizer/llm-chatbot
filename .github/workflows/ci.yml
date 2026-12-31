@@ -30,6 +30,16 @@ jobs:
           docker compose up --build -d --wait --wait-timeout 120
           curl -fsS http://localhost:8000/health | jq -e '.chunks > 0 and .mode == "demo"'
           curl -fsS http://localhost:8000/setup.html > /dev/null
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.16'
+          allow-prereleases: true
+      - name: Verify Python 3.16 seed and chat client against Docker
+        run: |
+          python -m compileall -q backend tests chat_client.py
+          python -m backend.index
+          git diff --exit-code -- backend/relationship_ngrams_v2.json
+          python chat_client.py '우리 처음 만난 날 기억나?' | grep '노란 우산'
       - if: failure()
         run: docker compose logs --tail 50
   deploy:
