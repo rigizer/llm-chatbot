@@ -112,3 +112,19 @@ Windows PowerShell에서는 `.venv\Scripts\Activate.ps1`로 활성화합니다. 
 - 윤수용 [[Richardyun01](https://github.com/Richardyun01)]
 - 윤아영 [[azeroo0](https://github.com/azeroo0)]
 - 윤혜린 [[YOOhyerin](https://github.com/YOOhyerin)]
+
+## GitHub Actions와 서버 배포
+
+PR과 main 변경 시 Python 테스트와 빈 볼륨에서 Docker Compose 기동을 검증합니다. 최신 main이 성공하면 Actions가 `deploy-ready` 브랜치를 전진시킵니다. 서버는 5분마다 해당 브랜치를 가져오므로 GitHub에 서버 비밀번호나 SSH 개인키를 저장하지 않습니다. 배포 권한이 있는 브랜치이므로 직접 푸시하지 마세요.
+
+Linux 64비트, Git, Docker Compose v2, cron, flock과 Docker 실행 권한이 필요합니다. 최초 main 워크플로 성공 후 서버에서 한 번 실행합니다.
+
+```bash
+git clone --single-branch -b deploy-ready https://github.com/rigizer/llm-chatbot.git ~/Desktop/docker/llm-chatbot/repo
+bash ~/Desktop/docker/llm-chatbot/repo/deploy/install.sh
+curl -fsS http://127.0.0.1:18080/health
+```
+
+- 서버 설정은 `~/Desktop/docker/llm-chatbot/.env`에 보관합니다. 기본은 데모 모드입니다. 설정 변경 시 해당 디렉터리에서 `install -m 600 .env repo/.env` 후 `docker compose -p llm-chatbot -f repo/docker-compose.yml -f repo/deploy/production.yml up -d --force-recreate --wait`를 실행합니다.
+- 같은 Docker 호스트에서 Nginx Proxy Manager를 `llm-chatbot-proxy` 외부 네트워크에 연결하고 HTTP 대상에 `llm-chatbot`, 포트에 `8000`을 지정합니다. 호스트의 18080 포트는 로컬 확인용입니다. 공개 전 접근 제어와 요청 제한을 설정하세요.
+- 배포 기록은 `deploy.log`, 마지막 정상 커밋은 `current`에 있습니다. 새 버전 기동 실패 시 이전 커밋으로 재빌드를 시도합니다. 운영 서버 설치 후에만 자동 반영됩니다.

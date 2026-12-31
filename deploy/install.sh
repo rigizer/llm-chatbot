@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -euo pipefail
-umask 077
+umask 022
 root="$HOME/Desktop/docker/llm-chatbot"
 mkdir -p "$root"
 cd "$root"
@@ -11,7 +11,7 @@ if [[ ! -d repo/.git ]]; then
   git clone --single-branch -b deploy-ready https://github.com/rigizer/llm-chatbot.git repo
 fi
 if [[ ! -f .env ]]; then
-  cp repo/.env.example .env
+  install -m 600 repo/.env.example .env
   sed -i 's/^PORT=.*/PORT=18080/' .env
 fi
 docker network inspect llm-chatbot-proxy >/dev/null 2>&1 || docker network create llm-chatbot-proxy

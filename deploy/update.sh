@@ -8,6 +8,7 @@ sha=$(git -C repo rev-parse FETCH_HEAD)
 previous=$(cat current 2>/dev/null || true)
 [[ "$sha" != "$previous" ]] || exit 0
 git -C repo merge --ff-only "$sha"
+chmod -R a+rX repo/data
 install -m 600 .env repo/.env
 compose() {
   docker compose -p llm-chatbot -f repo/docker-compose.yml -f repo/deploy/production.yml "$@"
