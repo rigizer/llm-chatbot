@@ -30,7 +30,9 @@ compose() {
 verify() {
   docker inspect -f '{{if index .NetworkSettings.Networks "rigizer"}}rigizer{{end}}' llm-chatbot-chatbot-1 | grep -x rigizer || return 1
   docker compose -p llm-chatbot -f "$1/docker-compose.yml" -f "$1/deploy/production.yml" exec -T chatbot python -c '
-import json, urllib.request
+import json, sys, urllib.request
+print("Python", sys.version.split()[0])
+assert sys.version_info[:2] == (3, 14)
 health = json.load(urllib.request.urlopen("http://localhost:8000/health", timeout=10))
 print(health)
 assert health["chunks"] > 0
