@@ -121,7 +121,7 @@ PR과 main에서 테스트 및 빈 볼륨으로 Compose 기동을 확인합니�
 - SSH_KNOWN_HOSTS에는 신뢰할 수 있는 경로로 확인한 OpenSSH known_hosts 항목을 권장합니다. 생략하면 최초 접속 시 호스트 키를 신뢰하고 Actions 캐시에 보관합니다. 캐시 만료 시 다시 최초 접속으로 처리합니다.
 - Linux 서버에 Docker Compose v2, tar, bash, flock과 Docker 실행 권한이 필요합니다. 서버 작업 경로는 ~/Desktop/docker/llm-chatbot 입니다. active가 현재 버전을 가리키며 .env는 서버에만 보관합니다. 이전 cron 배포를 설치했다면 해당 update.sh 예약을 먼저 해제하세요.
 - 배포 후 /health의 색인 수를 확인합니다. 실패하면 직전 정상 릴리스가 있을 때 재기동을 시도합니다. 이전 릴리스 폴더는 서버에 남습니다.
-- 같은 Docker 호스트의 Nginx Proxy Manager를 llm-chatbot-proxy 외부 네트워크에 연결하고 HTTP 대상 llm-chatbot, 포트 8000으로 지정합니다. 호스트의 127.0.0.1:18080은 로컬 확인용입니다. 공개 전 인증과 요청 제한을 설정하세요.
+- 같은 Docker 호스트의 Nginx Proxy Manager를 llm-chatbot-proxy 외부 네트워크에 연결하고 HTTP 대상 llm-chatbot, 포트 8000으로 지정합니다. 운영 컨테이너는 호스트 포트를 공개하지 않습니다. Docker Compose v2.24 이상을 권장합니다. 공개 전 인증과 요청 제한을 설정하세요.
 
 ## Python 3.16 호스트
 

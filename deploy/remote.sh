@@ -7,7 +7,7 @@ flock -w 90 9
 docker compose version
 docker network inspect llm-chatbot-proxy >/dev/null 2>&1 || docker network create llm-chatbot-proxy
 if [[ ! -f .env ]]; then
-  sed 's/^PORT=.*/PORT=18080/' "$stage/.env.example" > .env
+  cp "$stage/.env.example" .env
 fi
 if [[ -s $stage/.key ]]; then
   key=$(cat "$stage/.key")
