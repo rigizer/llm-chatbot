@@ -1,0 +1,10 @@
+services:
+  chatbot:
+    restart: unless-stopped
+    networks:
+      proxy:
+        aliases: [llm-chatbot]
+networks:
+  proxy:
+    external: true
+    name: llm-chatbot-proxy

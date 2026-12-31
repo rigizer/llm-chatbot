@@ -1,0 +1,49 @@
+name: Chatbot CI and release
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+      - run: bash -n deploy/install.sh && bash -n deploy/update.sh
+      - name: Check fresh Compose installation
+        run: |
+          cp .env.example .env
+          docker compose up --build -d --wait --wait-timeout 120
+          curl -fsS http://localhost:8000/health | jq -e '.chunks > 0 and .mode == "demo"'
+          curl -fsS http://localhost:8000/setup.html > /dev/null
+      - if: failure()
+        run: docker compose logs --tail 50
+  publish:
+    needs: test
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Advance deployment branch only for the latest tested main
+        run: |
+          if [[ "$(git ls-remote origin refs/heads/main | cut -f1)" == "$GITHUB_SHA" ]]; then
+            git push origin HEAD:refs/heads/deploy-ready
+          fi
