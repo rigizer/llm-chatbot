@@ -5,7 +5,7 @@ sha=$2
 exec 9>.update.lock
 flock -w 90 9
 docker compose version
-docker network inspect llm-chatbot-proxy >/dev/null 2>&1 || docker network create llm-chatbot-proxy
+docker network inspect rigizer >/dev/null
 if [[ ! -f .env ]]; then
   cp "$stage/.env.example" .env
 fi
@@ -28,6 +28,7 @@ compose() {
   docker compose -p llm-chatbot -f "$1/docker-compose.yml" -f "$1/deploy/production.yml" up -d --build --wait --wait-timeout 180
 }
 verify() {
+  docker inspect -f '{{if index .NetworkSettings.Networks "rigizer"}}rigizer{{end}}' llm-chatbot-chatbot-1 | grep -x rigizer || return 1
   docker compose -p llm-chatbot -f "$1/docker-compose.yml" -f "$1/deploy/production.yml" exec -T chatbot python -c '
 import json, urllib.request
 health = json.load(urllib.request.urlopen("http://localhost:8000/health", timeout=10))
