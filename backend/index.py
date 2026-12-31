@@ -7,9 +7,6 @@ import re
 import unicodedata
 from pathlib import Path
 
-import chromadb
-from chromadb.config import Settings
-from langchain_text_splitters import RecursiveCharacterTextSplitter
 
 
 # High-frequency conversational fragments often match unrelated topics.
@@ -36,7 +33,7 @@ def _embed(grams: set[str]) -> list[float]:
 
 
 def _chunks(data_dir: Path):
-    splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
+    splitter = None
     for path in sorted(data_dir.rglob("*")):
         if path.suffix.lower() not in {".md", ".txt"} or not path.is_file():
             continue
@@ -52,7 +49,17 @@ def _chunks(data_dir: Path):
         if match := re.search(r"(?m)^출처:[ \t]*(https://\S+)$", body):
             source = match[1]
             body = body[: match.start()] + body[match.end() :]
-        for i, chunk in enumerate(splitter.split_text(body.strip())):
+        body = body.strip()
+        if not body:
+            continue
+        if len(body) > 600:
+            if splitter is None:
+                from langchain_text_splitters import RecursiveCharacterTextSplitter
+                splitter = RecursiveCharacterTextSplitter(chunk_size=600, chunk_overlap=80)
+            chunks = splitter.split_text(body)
+        else:
+            chunks = [body]
+        for i, chunk in enumerate(chunks):
             key = f"{name}\0{i}\0{title}\0{source}\0{chunk}"
             yield hashlib.sha256(key.encode()).hexdigest(), chunk, {
                 "title": title, "source": source,
@@ -79,6 +86,9 @@ if __name__ == "__main__":
 
 class KnowledgeBase:
     def __init__(self, data_dir: Path, db_dir: Path):
+        import chromadb
+        from chromadb.config import Settings
+
         if not data_dir.is_dir():
             raise FileNotFoundError(data_dir)
         self.client = chromadb.PersistentClient(

@@ -122,3 +122,14 @@ PR과 main에서 테스트 및 빈 볼륨으로 Compose 기동을 확인합니�
 - Linux 서버에 Docker Compose v2, tar, bash, flock과 Docker 실행 권한이 필요합니다. 서버 작업 경로는 ~/Desktop/docker/llm-chatbot 입니다. active가 현재 버전을 가리키며 .env는 서버에만 보관합니다. 이전 cron 배포를 설치했다면 해당 update.sh 예약을 먼저 해제하세요.
 - 배포 후 /health의 색인 수를 확인합니다. 실패하면 직전 정상 릴리스가 있을 때 재기동을 시도합니다. 이전 릴리스 폴더는 서버에 남습니다.
 - 같은 Docker 호스트의 Nginx Proxy Manager를 llm-chatbot-proxy 외부 네트워크에 연결하고 HTTP 대상 llm-chatbot, 포트 8000으로 지정합니다. 호스트의 127.0.0.1:18080은 로컬 확인용입니다. 공개 전 인증과 요청 제한을 설정하세요.
+
+## Python 3.16 호스트
+
+3.16 알파에서는 기본 기억의 벡터 생성과 API 클라이언트가 표준 라이브러리만으로 동작합니다. 위의 Docker Compose를 먼저 실행한 후 다음 명령을 사용하세요.
+
+```bash
+python3.16 chat_client.py '우리 처음 만난 날 기억나?'
+python3.16 -m backend.index
+```
+
+서버 컨테이너는 Python 3.12를 사용합니다. 현재 ChromaDB에 필요한 onnxruntime의 CPython 3.16 패키지가 없어 서버 전체를 3.16에 직접 설치할 수 없습니다. 본문이 600자를 넘는 문서의 색인 생성에는 LangChain 분할기가 필요하므로 3.12 개발 환경을 사용하세요.
