@@ -1,273 +1,90 @@
-<!-- frontend/setup.html -->
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>연애 시뮬레이션 - 설정</title>
-
-    <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-            font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            background: linear-gradient(135deg, #ffb6c1, #ffc0cb);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
-
-        .app-container {
-            width: 100%;
-            max-width: 420px;
-            height: 85vh;
-            background: #fff;
-            border-radius: 24px;
-            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
-            display: flex;
-            flex-direction: column;
-            overflow: hidden;
-        }
-
-        .header {
-            padding: 28px 20px;
-            text-align: center;
-            background: linear-gradient(135deg, #ff8fab, #ffb3c6);
-            color: #fff;
-        }
-
-        .header h1 {
-            font-size: 1.4rem;
-            font-weight: 700;
-        }
-
-        .header p {
-            margin-top: 8px;
-            font-size: 0.9rem;
-            opacity: 0.95;
-        }
-
-        .content {
-            flex: 1;
-            padding: 16px 18px 18px;
-            background: #fff0f5;
-            overflow-y: auto;
-        }
-
-        .setup-hint {
-            font-size: 0.8rem;
-            color: #b46a82;
-            margin-bottom: 10px;
-        }
-
-        .setup-group {
-            margin-bottom: 12px;
-        }
-
-        #relationship-desc {
-            min-height: 140px;  /* 원하는 높이로 숫자만 조정하면 됨 */
-        }
-
-        .setup-group label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 4px;
-        }
-
-        .setup-group input,
-        .setup-group textarea {
-            width: 100%;
-            padding: 9px 11px;
-            border-radius: 12px;
-            border: 1px solid #f3b3c5;
-            font-size: 0.85rem;
-            outline: none;
-        }
-
-        .setup-group textarea {
-            resize: vertical;
-            min-height: 60px;
-        }
-
-        .setup-group input:focus,
-        .setup-group textarea:focus {
-            border-color: #ff8fab;
-            box-shadow: 0 0 0 2px rgba(255, 143, 171, 0.25);
-        }
-
-        .gender-switch-group {
-            margin-bottom: 12px;
-        }
-
-        .gender-switch-label {
-            font-size: 0.85rem;
-            font-weight: 600;
-            margin-bottom: 4px;
-            display: block;
-        }
-
-        .gender-switch {
-            display: inline-flex;
-            border-radius: 999px;
-            border: 1px solid #f3b3c5;
-            overflow: hidden;
-        }
-
-        .gender-option {
-            padding: 6px 14px;
-            font-size: 0.8rem;
-            border: none;
-            background: transparent;
-            cursor: pointer;
-            color: #b46a82;
-        }
-
-        .gender-option.active {
-            background: #ff8fab;
-            color: #fff;
-        }
-
-        .setup-button {
-            margin-top: 8px;
-            width: 100%;
-            padding: 11px 0;
-            border-radius: 20px;
-            border: none;
-            background: #ff6f91;
-            color: #fff;
-            font-weight: 600;
-            font-size: 0.95rem;
-            cursor: pointer;
-        }
-
-        .setup-button:hover {
-            background: #ff4f7b;
-        }
-
-        @media (max-width: 480px) {
-            .app-container {
-                height: 100vh;
-                border-radius: 0;
-            }
-        }
-    </style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>도란도란 · 대화 설정</title>
+  <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-    <div class="app-container">
-        <div class="header">
-            <h1>연애 시뮬레이션 설정</h1>
-            <p>먼저 나와 상대방의 정보를 알려주세요</p>
-        </div>
-
-        <div class="content">
-            <p class="setup-hint">
-                아래 정보를 바탕으로, AI가 '상대방' 입장에서 직접 대화합니다.
-            </p>
-
-            <div class="setup-group">
-                <label for="my-name">내 이름(호칭)</label>
-                <input id="my-name" type="text" placeholder="예: 나, 민수, 저" />
-            </div>
-
-            <div class="setup-group">
-                <label for="partner-name">상대방 이름(호칭)</label>
-                <input id="partner-name" type="text" placeholder="예: 그 사람, 지영, 선배" />
-            </div>
-
-            <div class="gender-switch-group">
-                <span class="gender-switch-label">내 성별</span>
-                <div class="gender-switch" data-target="my-gender">
-                    <button type="button" class="gender-option active" data-value="남성">남성</button>
-                    <button type="button" class="gender-option" data-value="여성">여성</button>
-                </div>
-            </div>
-
-            <div class="gender-switch-group">
-                <span class="gender-switch-label">상대방 성별</span>
-                <div class="gender-switch" data-target="partner-gender">
-                    <button type="button" class="gender-option active" data-value="남성">남성</button>
-                    <button type="button" class="gender-option" data-value="여성">여성</button>
-                </div>
-            </div>
-
-            <div class="setup-group">
-                <label for="my-personality">내 성격</label>
-                <textarea id="my-personality" placeholder="예: 소심하지만 다정하고, 먼저 연락하는 편은 아님"></textarea>
-            </div>
-
-            <div class="setup-group">
-                <label for="partner-personality">상대방 성격</label>
-                <textarea id="partner-personality" placeholder="예: 말 수는 적지만 잘 챙겨주고, 감정을 잘 드러내지 않음"></textarea>
-            </div>
-
-            <div class="setup-group">
-                <label for="relationship-desc">현재 관계를 상세하게 적어주세요</label>
-                <textarea
-                    id="relationship-desc"
-                    placeholder="예: 회사에서 같은 팀으로 6개월째 같이 일하고 있고, 요즘 퇴근 후에 둘이서만 자주 밥을 먹는다. 서로 장난도 많이 치지만, 아직 고백은 안 한 상태. 가끔 연락 텀이 길어지면 내가 먼저 연락하는 편이다. 등 최대한 자세히 써 주세요."
-                ></textarea>
-            </div>
-
-            <button id="go-chat" class="setup-button">
-                설정 완료하고 대화 시작하기
-            </button>
-        </div>
+<main>
+  <aside>
+    <div class="brand">도란도란</div>
+    <img src="/couple.svg" alt="노을 아래 나란히 앉은 고양이와 토끼">
+    <section>
+      <small>LOVE SIMULATOR</small>
+      <h1>오늘은 어떤 말을<br>건네 볼까요?</h1>
+      <p>두 사람의 이야기를 알려 주세요.<br>AI가 상대의 입장에서 답해요.</p>
+    </section>
+  </aside>
+  <form id="setup">
+    <header><h2>대화 설정</h2></header>
+    <div class="presets" role="group" aria-label="캐릭터 선택">
+      <button type="button" id="example">♥ 사진 동아리 서연</button>
+      <button type="button" id="custom">직접 설정</button>
     </div>
+    <p id="hint" aria-live="polite"></p>
+    <div class="pair">
+      <fieldset>
+        <legend>나</legend>
+        <label>이름<input id="my-name" name="my_name" placeholder="민준" maxlength="30"></label>
+        <label>성별<select name="my_gender"><option>남성</option><option>여성</option></select></label>
+        <label>성격<textarea id="my-personality" name="my_personality" maxlength="300" placeholder="낯을 가리지만 다정한 편"></textarea></label>
+      </fieldset>
+      <fieldset>
+        <legend>상대방</legend>
+        <label>이름<input id="partner-name" name="partner_name" placeholder="서연" maxlength="30"></label>
+        <label>성별<select name="partner_gender"><option>여성</option><option>남성</option></select></label>
+        <label>성격<textarea id="partner-personality" name="partner_personality" maxlength="300" placeholder="장난기 많고 솔직한 편"></textarea></label>
+      </fieldset>
+    </div>
+    <label>우리의 관계<textarea id="relationship-desc" name="relationship_desc" maxlength="1000" placeholder="어떻게 만났나요? 요즘 두 사람 사이에 있었던 일도 좋아요."></textarea></label>
+    <p class="notice">실명이나 연락처 등 민감한 정보는 입력하지 마세요.</p>
+    <button class="primary" id="go-chat">대화 시작하기　→</button>
+  </form>
+</main>
+<script>
+  const form = document.querySelector('form');
+  const preset = document.querySelector('#example');
+  const custom = document.querySelector('#custom');
+  const defaults = {
+    my_name: '민준', partner_name: '서연', my_gender: '남성', partner_gender: '여성',
+    my_personality: '낯을 가리지만 다정한 편', partner_personality: '장난기 많고 솔직한 편',
+    relationship_desc: '사진 동아리에서 만난 사이. 요즘은 둘이서만 자주 산책하고 매일 밤 연락을 주고받아.'
+  };
+  const saved = JSON.parse(sessionStorage.getItem('chatConfig'));
+  let lore = saved ? !!saved.lore : true;
+  let customDraft = saved && !lore ? saved : defaults;
 
-    <script>
-        const goChatBtn = document.getElementById("go-chat");
-
-        // 성별 스위치 로직
-        function setupGenderSwitches() {
-            const switches = document.querySelectorAll(".gender-switch");
-            switches.forEach(sw => {
-                sw.addEventListener("click", (e) => {
-                    const btn = e.target.closest(".gender-option");
-                    if (!btn) return;
-                    sw.querySelectorAll(".gender-option").forEach(b => b.classList.remove("active"));
-                    btn.classList.add("active");
-                });
-            });
-        }
-
-        function getSelectedGender(targetName) {
-            const sw = document.querySelector(`.gender-switch[data-target="${targetName}"]`);
-            if (!sw) return "";
-            const active = sw.querySelector(".gender-option.active");
-            return active ? active.dataset.value : "";
-        }
-
-        setupGenderSwitches();
-
-        goChatBtn.addEventListener("click", () => {
-            const myName = document.getElementById("my-name").value.trim() || "나";
-            const partnerName = document.getElementById("partner-name").value.trim() || "상대방";
-            const myPersonality = document.getElementById("my-personality").value.trim();
-            const partnerPersonality = document.getElementById("partner-personality").value.trim();
-            const relationshipDesc = document.getElementById("relationship-desc").value.trim();
-
-            const myGender = getSelectedGender("my-gender") || "알려지지 않음";
-            const partnerGender = getSelectedGender("partner-gender") || "알려지지 않음";
-
-            const config = {
-                my_name: myName,
-                partner_name: partnerName,
-                my_personality: myPersonality,
-                partner_personality: partnerPersonality,
-                relationship_desc: relationshipDesc,
-                my_gender: myGender,
-                partner_gender: partnerGender,
-            };
-
-            localStorage.setItem("chatConfig", JSON.stringify(config));
-            window.location.href = "chat.html";
-        });
-    </script>
+  function choose(useLore) {
+    if (!lore && useLore) customDraft = Object.fromEntries(new FormData(form));
+    lore = useLore;
+    preset.setAttribute('aria-pressed', String(lore));
+    custom.setAttribute('aria-pressed', String(!lore));
+    document.querySelector('#hint').textContent = lore
+      ? '서연과 함께한 가상의 추억을 불러와요. 내 정보는 바꿀 수 있어요.'
+      : '둘만의 관계를 직접 정해 보세요. 서연의 추억은 불러오지 않아요.';
+    for (const name of Object.keys(defaults)) {
+      const field = form.elements[name];
+      if (name.startsWith('my_')) continue;
+      field.value = lore ? defaults[name] : customDraft[name];
+      field.disabled = lore;
+    }
+  }
+  for (const name of Object.keys(defaults)) form.elements[name].value = (saved || defaults)[name];
+  choose(lore);
+  preset.onclick = () => choose(true);
+  custom.onclick = () => { if (lore) choose(false); };
+  form.onsubmit = event => {
+    event.preventDefault();
+    const config = {...defaults, ...Object.fromEntries(new FormData(form))};
+    for (const key of Object.keys(config)) config[key] = config[key].trim();
+    config.lore = lore;
+    config.my_name ||= '나';
+    config.partner_name ||= '상대방';
+    sessionStorage.chatConfig = JSON.stringify(config);
+    location.assign('/chat.html');
+  };
+</script>
 </body>
 </html>
