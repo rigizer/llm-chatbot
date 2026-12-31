@@ -1,5 +1,6 @@
 services:
   chatbot:
+    ports: !reset []
     restart: unless-stopped
     networks:
       proxy:
@@ -7,4 +8,4 @@ services:
 networks:
   proxy:
     external: true
-    name: llm-chatbot-proxy
+    name: rigizer

@@ -14,7 +14,7 @@ if [[ ! -f .env ]]; then
   install -m 600 repo/.env.example .env
   sed -i 's/^PORT=.*/PORT=18080/' .env
 fi
-docker network inspect llm-chatbot-proxy >/dev/null 2>&1 || docker network create llm-chatbot-proxy
+docker network inspect rigizer >/dev/null
 install -m 700 repo/deploy/update.sh update.sh
 bash update.sh
 job='*/5 * * * * cd "$HOME/Desktop/docker/llm-chatbot" && /bin/bash update.sh >> deploy.log 2>&1'

@@ -24,6 +24,8 @@ jobs:
       - run: pip install -r requirements.txt
       - run: python -m unittest discover -s tests -v
       - run: bash -n deploy/remote.sh && bash -n deploy/send.sh
+      - name: Check private deployment network
+        run: docker compose --env-file .env.example -f docker-compose.yml -f deploy/production.yml config --no-env-resolution --format json | jq -e '(.services.chatbot.ports == null or .services.chatbot.ports == []) and .networks.proxy.name == "rigizer"'
       - name: Check fresh Compose installation
         run: |
           cp .env.example .env
